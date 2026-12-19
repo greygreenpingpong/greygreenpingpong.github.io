@@ -1,0 +1,88 @@
+---
+import type { Lang } from '../../i18n/ui';
+import { ekContent, ekImages } from '../../data/embodied-knowing';
+import SilkRibbon from './SilkRibbon.astro';
+import '../../styles/ek.css';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = ekContent[lang];
+---
+<article class="ek">
+  <header class="ek-banner">
+    <h1 class="sr-only">{c.fullTitle}</h1>
+    <picture>
+      <source media="(max-width: 40rem)" srcset={ekImages.square} width="1200" height="1200" />
+      <img src={ekImages.wide} alt={c.bannerAlt} width="2220" height="934" />
+    </picture>
+  </header>
+
+  <section class="ek-opening">
+    <SilkRibbon variant="hero" />
+    <p class="ek-lead" data-brush>{c.opening.lead}</p>
+    <ul class="ek-lines">
+      {c.opening.lines.map((line, i) => (
+        <li data-brush style={`--d: ${0.6 + i * 0.9}s`}>{line}</li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="ek-section" aria-labelledby="ek-about">
+    <h2 id="ek-about">{c.about.heading}</h2>
+    {c.about.paragraphs.map((p) => <p>{p}</p>)}
+  </section>
+
+  <SilkRibbon flip />
+
+  <section class="ek-section" aria-labelledby="ek-pilot">
+    <p class="ek-kicker">{c.pilot.kicker}</p>
+    <h2 id="ek-pilot">{c.pilot.heading}</h2>
+    <p>{c.pilot.intro}</p>
+    <dl class="ek-facts">
+      {c.pilot.facts.map((f) => (
+        <div class="ek-fact">
+          <dt>{f.label}</dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))}
+    </dl>
+    <ul class="ek-activities">
+      {c.pilot.activities.map((a) => <li>{a}</li>)}
+    </ul>
+    <p class="ek-pilot-close" data-brush>{c.pilot.closing}</p>
+  </section>
+
+  <SilkRibbon />
+
+  <section class="ek-section" aria-labelledby="ek-next">
+    <h2 id="ek-next">{c.next.heading}</h2>
+    <ol class="ek-next">
+      {c.next.items.map((item) => (
+        <li>
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <p class="ek-closing" data-brush>{c.closing}</p>
+
+  <section class="ek-credits" aria-label={c.credits.label}>
+    <div>
+      <h2>{c.credits.teamLabel}</h2>
+      <ul>{c.credits.team.map((name) => <li>{name}</li>)}</ul>
+    </div>
+    <div>
+      <h2>{c.credits.partnersLabel}</h2>
+      <ul>{c.credits.partners.map((p) => <li>{p}</li>)}</ul>
+    </div>
+    <div>
+      <h2>{c.credits.fundedLabel}</h2>
+      <p>{c.credits.funder}</p>
+    </div>
+  </section>
+</article>

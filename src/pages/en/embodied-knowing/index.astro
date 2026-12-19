@@ -1,15 +1,12 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import TraceLines from '../../../components/TraceLines.astro';
+import EKPage from '../../../components/ek/EKPage.astro';
 ---
-<Base lang="en" title="Embodied Knowing: Creative Dance in Later Life" theme="trace">
-  <section class="trace-hero">
-    <TraceLines />
-    <p class="eyebrow">A Grey and Green Ping Pong project</p>
-    <h1>Embodied Knowing</h1>
-    <p class="trace-sub">Creative Dance in Later Life</p>
-  </section>
-  <div class="prose">
-    <p>(Project introduction to come)</p>
-  </div>
+<Base
+  lang="en"
+  title="Embodied Knowing: Creative Dance in Later Life"
+  theme="trace"
+  description="A community arts project rooted in creative dance and somatic movement for older adults, with its pilot at Choi Hung Estate."
+>
+  <EKPage lang="en" />
 </Base>

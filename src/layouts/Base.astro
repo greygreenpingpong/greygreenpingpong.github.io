@@ -41,7 +41,7 @@ const isCurrent = (href: string) => current.replace(/\/?$/, '/') === href;
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@300;400;700;900&family=Noto+Serif+TC:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=LXGW+WenKai+TC:wght@300;400;700&family=Noto+Serif+TC:wght@400;600&display=swap"
     />
     <script is:inline>
       try {
@@ -85,7 +85,9 @@ const isCurrent = (href: string) => current.replace(/\/?$/, '/') === href;
         <p>{siteName} · {t(lang, 'footer.note')}</p>
       </div>
     </footer>
+
     <script is:inline>
+      /* Larger-text button */
       (function () {
         var btn = document.querySelector('[data-text-size]');
         if (!btn) return;
@@ -100,6 +102,45 @@ const isCurrent = (href: string) => current.replace(/\/?$/, '/') === href;
             localStorage.setItem('ggpp-large-text', root.classList.contains('large-text') ? '1' : '0');
           } catch (e) {}
           sync();
+        });
+      })();
+
+      /* Brush reveal: text marked data-brush appears character by character */
+      (function () {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (!('IntersectionObserver' in window)) return;
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-visible');
+              io.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.4 });
+        document.querySelectorAll('[data-brush]').forEach(function (el) {
+          var text = el.textContent.trim();
+          var latin = /[A-Za-z]/.test(text);
+          var parts = latin ? text.split(/(\s+)/) : Array.from(text);
+          var sr = document.createElement('span');
+          sr.className = 'sr-only';
+          sr.textContent = text;
+          var vis = document.createElement('span');
+          vis.setAttribute('aria-hidden', 'true');
+          var i = 0;
+          parts.forEach(function (p) {
+            if (!p) return;
+            if (/^\s+$/.test(p)) { vis.appendChild(document.createTextNode(p)); return; }
+            var s = document.createElement('span');
+            s.className = 'brush-ch';
+            s.style.setProperty('--i', String(i++));
+            s.textContent = p;
+            vis.appendChild(s);
+          });
+          el.textContent = '';
+          el.appendChild(sr);
+          el.appendChild(vis);
+          el.classList.add('brush-ready');
+          io.observe(el);
         });
       })();
     </script>

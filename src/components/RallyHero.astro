@@ -8,47 +8,276 @@ interface Props {
 const { lang } = Astro.props;
 const isEn = lang === 'en';
 const heading = isEn ? 'Grey and Green Ping Pong 銀青乒乓' : '銀青乒乓 Grey and Green Ping Pong';
-const serveLabel = isEn ? 'Serve again' : '再發一球';
-const path = 'M 30 40 Q 150 -40 270 100 Q 320 30 375 60';
+const motto = isEn ? 'Back and forth, equal and two-way.' : '一來一回　平等　雙向　日常';
+const labels = isEn
+  ? { pause: 'Pause', resume: 'Resume', play: 'Play again' }
+  : { pause: '暫停', resume: '繼續', play: '再來一局' };
 ---
 <section class="rally-hero">
   <h1 class="sr-only">{heading}</h1>
-  <div class="rally-word rally-grey" aria-hidden="true">銀青</div>
-  <svg id="rally-court" class="rally-court" viewBox="0 0 400 110" aria-hidden="true" focusable="false">
-    <line class="court-table" x1="10" y1="100" x2="390" y2="100" />
-    <line class="court-net" x1="200" y1="82" x2="200" y2="100" />
-    <path class="court-trace" d={path} />
-    <circle class="rally-ball" r="7">
-      <animateMotion
-        dur="3.2s"
-        fill="freeze"
-        calcMode="linear"
-        keyPoints="0;1;0"
-        keyTimes="0;0.5;1"
-        path={path}
-      />
-    </circle>
-  </svg>
-  <div class="rally-word rally-green" aria-hidden="true">乒乓</div>
-  <div class="rally-foot">
+  <div class="rally-stage">
+    <div class="rally-word rally-grey" aria-hidden="true">銀青</div>
+    <canvas id="rally-canvas" class="rally-canvas" aria-hidden="true"></canvas>
+    <div class="rally-word rally-green" aria-hidden="true">乒乓</div>
+  </div>
+  <div class="rally-caption">
     <p class="rally-en" aria-hidden="true">Grey and Green Ping Pong</p>
-    <button type="button" id="rally-serve" class="rally-serve">{serveLabel}</button>
+    <p class="rally-motto" data-brush>{motto}</p>
+    <button
+      type="button"
+      id="rally-toggle"
+      class="rally-toggle"
+      data-pause={labels.pause}
+      data-resume={labels.resume}
+      data-play={labels.play}
+    >{labels.pause}</button>
   </div>
 </section>
+
 <script is:inline>
   (function () {
-    var court = document.getElementById('rally-court');
-    var serve = document.getElementById('rally-serve');
-    if (!court || !court.pauseAnimations) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      court.pauseAnimations();
-      court.setCurrentTime(1.6);
+    var canvas = document.getElementById('rally-canvas');
+    var toggle = document.getElementById('rally-toggle');
+    if (!canvas || !canvas.getContext || !toggle) return;
+    var ctx = canvas.getContext('2d');
+    var mem = document.createElement('canvas');
+    var mctx = mem.getContext('2d');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var GREY = [138, 143, 135], GREEN = [61, 107, 85], INK = [42, 43, 39], OLIVE = [168, 158, 116];
+    var SHOTS = 8;                       /* shots per rally */
+    var W = 0, H = 0, R = 5;
+    var shot = null, shotIndex = SHOTS, shotStart = 0, clock = 0, bounced = false, bounceAt = -1;
+    var trail = [], ripples = [], dots = [];
+    var playing = false, autoPaused = false, raf = 0, last = 0, ball = null;
+
+    function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + Math.max(0, a).toFixed(3) + ')'; }
+    function mix(a, b, t) { return [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * t); }); }
+    function colorAt(x) { return mix(GREY, GREEN, Math.max(0, Math.min(1, x / W))); }
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function quad(p0, c, p1, t) {
+      var u = 1 - t;
+      return { x: u * u * p0.x + 2 * u * t * c.x + t * t * p1.x, y: u * u * p0.y + 2 * u * t * c.y + t * t * p1.y };
     }
-    if (serve) {
-      serve.addEventListener('click', function () {
-        court.setCurrentTime(0);
-        court.unpauseAnimations();
+    function line(g, a, b) { g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+    function tableY() { return H * 0.82; }
+    function player(side) { return { x: side < 0 ? W * 0.04 : W * 0.96, y: H * rand(0.38, 0.5) }; }
+
+    function makeShot(from, side) {
+      var bx = side > 0 ? W * rand(0.62, 0.82) : W * rand(0.18, 0.38);
+      var bounce = { x: bx, y: tableY() - R };
+      var to = player(side);
+      return {
+        A: from, bounce: bounce, B: to, side: side,
+        c1: { x: (from.x + bx) / 2, y: H * rand(0, 0.22) },
+        c2: { x: (bx + to.x) / 2, y: H * rand(0.18, 0.32) },
+        d1: rand(0.55, 0.75), d2: rand(0.35, 0.45)
+      };
+    }
+    function shotPos(s, t) {
+      if (t < s.d1) return quad(s.A, s.c1, s.bounce, t / s.d1);
+      return quad(s.bounce, s.c2, s.B, Math.min(1, (t - s.d1) / s.d2));
+    }
+    function spawnDots(p) {
+      for (var i = 0; i < 6; i++) {
+        dots.push({ x: p.x, y: p.y, vx: rand(-40, 40), vy: rand(-60, -10), r: rand(0.8, 1.8), age: 0, c: colorAt(p.x) });
+      }
+    }
+
+    function size() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
+      canvas.width = mem.width = Math.round(W * dpr);
+      canvas.height = mem.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      R = Math.max(3.5, Math.min(7, W * 0.008));
+    }
+
+    function draw(dt) {
+      var ty = tableY();
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(mem, 0, 0, W, H);
+      ctx.lineCap = 'round';
+
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = rgba(INK, 0.4);
+      line(ctx, { x: W * 0.06, y: ty }, { x: W * 0.94, y: ty });
+      ctx.strokeStyle = rgba(INK, 0.55);
+      line(ctx, { x: W / 2, y: ty }, { x: W / 2, y: ty - H * 0.12 });
+
+      ripples = ripples.filter(function (r) { r.age += dt; return r.age < 1.6; });
+      ripples.forEach(function (r) {
+        var k = r.age / 1.6;
+        ctx.strokeStyle = rgba(OLIVE, 0.7 * (1 - k));
+        ctx.beginPath(); ctx.ellipse(r.x, r.y, 3 + k * 36, 1 + k * 6, 0, 0, Math.PI * 2); ctx.stroke();
+        if (k > 0.2) {
+          var k2 = (k - 0.2) / 0.8;
+          ctx.strokeStyle = rgba(OLIVE, 0.45 * (1 - k2));
+          ctx.beginPath(); ctx.ellipse(r.x, r.y, 2 + k2 * 20, 0.6 + k2 * 3.5, 0, 0, Math.PI * 2); ctx.stroke();
+        }
       });
+
+      dots = dots.filter(function (d) { d.age += dt; return d.age < 1.2; });
+      dots.forEach(function (d) {
+        d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 40 * dt;
+        ctx.fillStyle = rgba(d.c, 0.5 * (1 - d.age / 1.2));
+        ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+      });
+
+      for (var i = 1; i < trail.length; i++) {
+        var f = i / trail.length;
+        ctx.strokeStyle = rgba(colorAt(trail[i].x), 0.55 * f);
+        ctx.lineWidth = R * 1.7 * f;
+        line(ctx, trail[i - 1], trail[i]);
+      }
+
+      if (!ball) return;
+      var hgt = Math.max(0, Math.min(1, (ty - ball.y) / ty));
+      ctx.fillStyle = rgba(INK, 0.14 * (1 - hgt));
+      ctx.beginPath();
+      ctx.ellipse(ball.x, ty + 1.5, R * (1.6 - hgt), R * 0.35 * (1.6 - hgt), 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      var sq = clock - bounceAt < 0.09 ? 1 - (clock - bounceAt) / 0.09 : 0;
+      ctx.save();
+      ctx.translate(ball.x, ball.y);
+      ctx.scale(1 + 0.28 * sq, 1 - 0.28 * sq);
+      ctx.fillStyle = '#fbf9f2';
+      ctx.strokeStyle = rgba(INK, 0.85);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
     }
+
+    /* faint traces of every shot stay behind and slowly fade */
+    function inkMemory() {
+      mctx.globalCompositeOperation = 'destination-out';
+      mctx.fillStyle = 'rgba(0,0,0,0.012)';
+      mctx.fillRect(0, 0, W, H);
+      mctx.globalCompositeOperation = 'source-over';
+      var n = trail.length;
+      if (n < 2) return;
+      mctx.strokeStyle = rgba(colorAt(trail[n - 1].x), 0.09);
+      mctx.lineWidth = 1;
+      line(mctx, trail[n - 2], trail[n - 1]);
+    }
+
+    function setLabel() {
+      var done = shotIndex >= SHOTS;
+      toggle.textContent = playing ? toggle.dataset.pause : (done ? toggle.dataset.play : toggle.dataset.resume);
+    }
+
+    function frame(now) {
+      if (!playing) return;
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      clock += dt;
+      if (shotIndex < SHOTS) {
+        var t = clock - shotStart;
+        if (!bounced && t >= shot.d1) {
+          bounced = true;
+          bounceAt = clock;
+          ripples.push({ x: shot.bounce.x, y: tableY(), age: 0 });
+        }
+        if (t >= shot.d1 + shot.d2) {
+          shotIndex++;
+          spawnDots(shot.B);
+          if (shotIndex < SHOTS) {
+            shot = makeShot(shot.B, -shot.side);
+            shotStart = clock;
+            bounced = false;
+          }
+        }
+        ball = shotPos(shot, clock - shotStart);
+        trail.push({ x: ball.x, y: ball.y });
+        if (trail.length > 48) trail.shift();
+        inkMemory();
+      } else {
+        trail.splice(0, 2);
+      }
+      draw(dt);
+      if (shotIndex >= SHOTS && !trail.length && !ripples.length && !dots.length) {
+        playing = false;
+        setLabel();
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    }
+
+    function resume() {
+      if (playing) return;
+      playing = true;
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+      setLabel();
+    }
+    function pause() {
+      playing = false;
+      cancelAnimationFrame(raf);
+      setLabel();
+    }
+    function start() {
+      mctx.clearRect(0, 0, W, H);
+      trail = []; ripples = []; dots = [];
+      clock = 0; shotStart = 0; bounced = false; bounceAt = -1;
+      shotIndex = 0;
+      shot = makeShot(player(-1), 1);
+      ball = shot.A;
+      spawnDots(shot.A);
+      resume();
+    }
+    /* still composition: used when "reduce motion" is on */
+    function still() {
+      mctx.clearRect(0, 0, W, H);
+      trail = []; ripples = []; dots = [];
+      var from = player(-1), side = 1;
+      for (var k = 0; k < 6; k++) {
+        var s = makeShot(from, side), prev = s.A;
+        for (var j = 1; j <= 80; j++) {
+          var q = shotPos(s, (j / 80) * (s.d1 + s.d2));
+          mctx.strokeStyle = rgba(colorAt(q.x), 0.22);
+          mctx.lineWidth = 1;
+          line(mctx, prev, q);
+          prev = q;
+        }
+        from = s.B;
+        side = -side;
+      }
+      shotIndex = SHOTS;
+      ball = { x: W * 0.5, y: H * 0.3 };
+      draw(0);
+      setLabel();
+    }
+
+    toggle.addEventListener('click', function () {
+      if (playing) pause();
+      else if (shotIndex >= SHOTS) start();
+      else resume();
+    });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        var vis = entries[0].isIntersecting;
+        if (!vis && playing) { autoPaused = true; pause(); }
+        else if (vis && autoPaused) { autoPaused = false; resume(); }
+      }).observe(canvas);
+    }
+
+    var resizeTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        if (Math.abs(canvas.clientWidth - W) < 2) return;
+        var wasPlaying = playing;
+        pause();
+        size();
+        if (wasPlaying) start(); else still();
+      }, 250);
+    });
+
+    size();
+    if (reduce) still(); else start();
   })();
 </script>

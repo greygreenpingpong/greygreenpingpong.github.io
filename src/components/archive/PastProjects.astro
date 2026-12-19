@@ -1,0 +1,64 @@
+---
+import type { Lang } from '../../i18n/ui';
+import { ppContent } from '../../data/past-projects';
+import '../../styles/archive.css';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = ppContent[lang];
+const types = ['workshop', 'exhibition', 'exchange'] as const;
+let lastYear = '';
+---
+<div class="pp">
+  <header class="pp-head">
+    <h1 class="pp-title">{c.labels.title}</h1>
+    <p class="pp-intro">{c.labels.intro}</p>
+    <div class="pp-filters" role="group" aria-label={c.labels.filterLabel}>
+      <button type="button" class="pp-chip" data-filter="all" aria-pressed="true">{c.labels.all}</button>
+      {types.map((ty) => (
+        <button type="button" class="pp-chip" data-filter={ty} aria-pressed="false">{c.labels[ty]}</button>
+      ))}
+    </div>
+  </header>
+
+  <ol class="pp-timeline">
+    {c.items.map((item) => {
+      const showYear = item.year !== lastYear;
+      lastYear = item.year;
+      return (
+        <li class="pp-item" data-type={item.type}>
+          {showYear && <p class="pp-year" aria-hidden="true">{item.year}</p>}
+          <article class="pp-card">
+            <span class="pp-seal" aria-hidden="true">{item.seal}</span>
+            <p class="pp-date">{item.date} · {c.labels[item.type]}</p>
+            <h2 class="pp-name">{item.title}</h2>
+            {item.subtitle && <p class="pp-sub">{item.subtitle}</p>}
+            <p class="pp-text">{item.text}</p>
+            {item.meta && <p class="pp-meta">{item.meta}</p>}
+          </article>
+        </li>
+      );
+    })}
+  </ol>
+
+  <p class="pp-note">{c.labels.note}</p>
+</div>
+
+<script is:inline>
+  (function () {
+    var chips = document.querySelectorAll('.pp-chip');
+    var items = document.querySelectorAll('.pp-item');
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var f = chip.getAttribute('data-filter');
+        chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+        items.forEach(function (it) {
+          it.hidden = !(f === 'all' || it.getAttribute('data-type') === f);
+        });
+      });
+    });
+  })();
+</script>

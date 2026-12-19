@@ -1,0 +1,104 @@
+body.theme-archive { background: #f2e9d6; }
+
+.pp { max-width: var(--wide); margin: 0 auto; padding: 3.5rem 1.25rem 0; }
+@media (min-width: 56rem) {
+  .pp { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 3rem; align-items: start; }
+  .pp-head { position: sticky; top: 2rem; }
+  .pp-note { grid-column: 2; }
+}
+
+.pp-title {
+  margin: 0; font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+  letter-spacing: 0.3em; color: #6e2a1c;
+}
+@media (min-width: 56rem) {
+  .pp-title:lang(zh-HK) { writing-mode: vertical-rl; margin-bottom: 1.5rem; }
+}
+.pp-intro { margin: 1rem 0 1.5rem; font-size: 0.95rem; line-height: 2; color: #5e4a33; }
+
+.pp-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pp-chip {
+  font: inherit; font-size: 0.85rem; letter-spacing: 0.08em; min-height: 2.3rem;
+  padding: 0.25rem 0.95rem; border: 1px solid #b9a079; border-radius: 999px;
+  background: transparent; color: #6e5a3c; cursor: pointer;
+}
+.pp-chip:hover { border-color: #6e2a1c; color: #6e2a1c; }
+.pp-chip[aria-pressed="true"] { background: #6e2a1c; border-color: #6e2a1c; color: #f8f0de; }
+
+/* ----- Timeline thread ----- */
+.pp-timeline {
+  position: relative; list-style: none; margin: 2.5rem 0 0; padding: 0 0 0 2.25rem;
+  view-timeline-name: --pp;
+}
+@media (min-width: 56rem) { .pp-timeline { margin-top: 0; } }
+.pp-timeline::before {
+  content: ""; position: absolute; left: 0.55rem; top: 0.5rem; bottom: 0.5rem;
+  border-left: 1px dashed #b9a079; transform-origin: top;
+}
+.pp-item { position: relative; margin-bottom: 2.25rem; }
+.pp-item[hidden] { display: none; }
+.pp-item::before {
+  content: ""; position: absolute; left: -2.05rem; top: 1.6rem;
+  width: 0.6rem; height: 0.6rem; border-radius: 50%;
+  background: #f2e9d6; border: 1px solid #8a5a3c;
+}
+.pp-year {
+  margin: 0 0 0.5rem; font-family: var(--font-latin); font-style: italic;
+  font-size: 1.9rem; line-height: 1; color: #8a5a3c;
+}
+
+/* ----- Paper cards with a red seal ----- */
+.pp-card {
+  position: relative; padding: 1.4rem 4.5rem 1.4rem 1.5rem;
+  background: #faf3e3; border: 1px solid #e0cfae;
+  box-shadow: 0 1px 0 rgba(110, 90, 60, 0.08), 0 10px 24px -18px rgba(110, 90, 60, 0.45);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.5s ease, box-shadow 0.5s ease;
+}
+.pp-item:nth-child(odd) .pp-card { --tilt: -0.5deg; }
+.pp-item:nth-child(even) .pp-card { --tilt: 0.4deg; }
+.pp-card:hover {
+  transform: rotate(0deg) translateY(-3px);
+  box-shadow: 0 1px 0 rgba(110, 90, 60, 0.08), 0 16px 30px -18px rgba(110, 90, 60, 0.55);
+}
+.pp-seal {
+  position: absolute; top: 1.1rem; right: 1.1rem;
+  width: 2.6rem; height: 2.6rem; display: grid; place-items: center;
+  font-family: var(--font-poem); font-size: 1.35rem; line-height: 1; color: #b0331d;
+  border: 2px solid #b0331d; border-radius: 4px;
+  box-shadow: inset 0 0 0 2px #faf3e3, inset 0 0 0 3px rgba(176, 51, 29, 0.6);
+  transform: rotate(-6deg); opacity: 0.85;
+}
+.pp-date { margin: 0; font-size: 0.8rem; letter-spacing: 0.14em; color: #8a5a3c; }
+.pp-name { margin: 0.3rem 0 0; font-size: 1.2rem; letter-spacing: 0.08em; color: #3b2a1c; }
+.pp-sub { margin: 0.1rem 0 0; font-family: var(--font-latin); font-style: italic; font-size: 1.05rem; color: #6e5a3c; }
+.pp-text { margin: 0.75rem 0 0; font-size: 0.95rem; line-height: 1.95; }
+.pp-meta { margin: 0.6rem 0 0; font-size: 0.8rem; letter-spacing: 0.06em; color: #8a6e4c; }
+.pp-note {
+  margin: 1rem 0 0; padding-left: 2.25rem;
+  font-family: var(--font-poem); letter-spacing: 0.1em; color: #6e5a3c;
+}
+
+/* ----- Thread draws and cards rise as you scroll (newer browsers) ----- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pp-card {
+      animation: pp-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+    .pp-timeline::before {
+      animation: pp-thread linear both;
+      animation-timeline: --pp;
+      animation-range: entry 0% cover 60%;
+    }
+  }
+}
+@keyframes pp-in {
+  from { opacity: 0; translate: 0 1.5rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes pp-thread {
+  from { scale: 1 0; }
+  to { scale: 1 1; }
+}

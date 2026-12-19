@@ -1,0 +1,219 @@
+---
+interface Props {
+  variant?: 'hero' | 'divider';
+  flip?: boolean;
+}
+const { variant = 'divider', flip = false } = Astro.props;
+---
+<silk-ribbon class={`silk silk--${variant}`} data-flip={flip ? '1' : '0'} aria-hidden="true">
+  <canvas></canvas>
+</silk-ribbon>
+
+<script>
+  // @ts-nocheck
+  /* Pastel colours of the Choi Hung Estate (彩虹邨) blocks */
+  const RAINBOW = [
+    [233, 121, 107],
+    [242, 165, 98],
+    [243, 211, 107],
+    [140, 197, 160],
+    [127, 179, 213],
+    [169, 155, 211],
+  ];
+  /* The pink of the 身知年華 key visual */
+  const PINK = [232, 150, 172];
+
+  function rgb(c, k) {
+    return `rgb(${Math.round(c[0] * k)}, ${Math.round(c[1] * k)}, ${Math.round(c[2] * k)})`;
+  }
+
+  class SilkRibbon extends HTMLElement {
+    connectedCallback() {
+      this.canvas = this.querySelector('canvas');
+      if (!this.canvas || !this.canvas.getContext) return;
+      this.ctx = this.canvas.getContext('2d');
+      this.buf = document.createElement('canvas');
+      this.bctx = this.buf.getContext('2d');
+      this.flip = this.dataset.flip === '1';
+      this.hero = this.classList.contains('silk--hero');
+      this.seed = Math.random() * 50;
+      this.t = 0;
+      this.w = 0;
+      this.h = 0;
+      this.raf = 0;
+      this.running = false;
+      this.pointer = { x: 0.5, y: 0.5, energy: 0 };
+      this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.frame = this.frame.bind(this);
+      this.onMove = this.onMove.bind(this);
+      this.ro = new ResizeObserver(() => this.resize());
+      this.ro.observe(this);
+      this.io = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) this.start();
+        else this.stop();
+      });
+      this.io.observe(this);
+      if (!this.reduce) window.addEventListener('pointermove', this.onMove, { passive: true });
+    }
+
+    disconnectedCallback() {
+      if (this.ro) this.ro.disconnect();
+      if (this.io) this.io.disconnect();
+      this.stop();
+      window.removeEventListener('pointermove', this.onMove);
+    }
+
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.w = this.clientWidth;
+      this.h = this.clientHeight;
+      for (const c of [this.canvas, this.buf]) {
+        c.width = Math.round(this.w * dpr);
+        c.height = Math.round(this.h * dpr);
+      }
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.draw();
+    }
+
+    onMove(e) {
+      const r = this.getBoundingClientRect();
+      if (e.clientY < r.top - 100 || e.clientY > r.bottom + 100) return;
+      const nx = (e.clientX - r.left) / r.width;
+      const ny = (e.clientY - r.top) / r.height;
+      this.pointer.energy = Math.min(1, this.pointer.energy + Math.abs(nx - this.pointer.x) * 3);
+      this.pointer.x = nx;
+      this.pointer.y = Math.max(0, Math.min(1, ny));
+    }
+
+    start() {
+      if (this.reduce || this.running) return;
+      this.running = true;
+      this.last = performance.now();
+      this.raf = requestAnimationFrame(this.frame);
+    }
+
+    stop() {
+      this.running = false;
+      cancelAnimationFrame(this.raf);
+    }
+
+    frame(now) {
+      if (!this.running) return;
+      const dt = Math.min(0.05, (now - this.last) / 1000);
+      this.last = now;
+      this.t += dt;
+      this.pointer.energy *= 0.97;
+      this.draw();
+      this.raf = requestAnimationFrame(this.frame);
+    }
+
+    /* Six fine rainbow threads drifting alongside the ribbon */
+    threads(g, t, alpha) {
+      const { w, h } = this;
+      const N = Math.max(40, Math.round(w / 8));
+      const mid = h * 0.5;
+      const amp = h * (this.hero ? 0.24 : 0.26);
+      g.lineWidth = 0.9;
+      for (let j = 0; j < RAINBOW.length; j++) {
+        const col = RAINBOW[j];
+        g.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${alpha})`;
+        g.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const u = i / N;
+          const k = u * Math.PI * 2;
+          const y = mid
+            + amp * 0.95 * Math.sin(k * 1.1 + t * 0.55 + 0.5 + j * 0.28)
+            + amp * 0.35 * Math.sin(k * 2.9 - t * 0.6 + j * 0.9);
+          const x = (this.flip ? 1 - u : u) * w;
+          if (i) g.lineTo(x, y);
+          else g.moveTo(x, y);
+        }
+        g.stroke();
+      }
+    }
+
+    /* The twisting ribbon: rainbow stripes on one side, pink on the other */
+    ribbon(g, t, off, plain) {
+      const { w, h } = this;
+      const N = Math.max(50, Math.round(w / 6));
+      const mid = h * 0.5;
+      const amp = h * (this.hero ? 0.24 : 0.26);
+      const wid = h * (this.hero ? 0.15 : 0.28);
+      const { x: px, y: py, energy } = this.pointer;
+      const pts = [];
+      for (let i = 0; i <= N; i++) {
+        const u = i / N;
+        const k = u * Math.PI * 2;
+        let y = mid + amp * Math.sin(k * 1.1 + t * 0.55 + off) + amp * 0.4 * Math.sin(k * 2.4 - t * 0.8 + off * 2);
+        const pull = Math.exp(-((u - px) ** 2) / 0.015) * energy;
+        y += (py * h - y) * 0.4 * pull;
+        const c = Math.cos(k * 1.5 - t * 0.7 + off);
+        const taper = Math.pow(Math.sin(Math.PI * u), 0.5);
+        pts.push({ x: (this.flip ? 1 - u : u) * w, y, s: wid * c * taper, c });
+      }
+      const step = this.flip ? -0.7 : 0.7;
+      for (let i = 0; i < N; i++) {
+        const a = pts[i];
+        const b = pts[i + 1];
+        const cc = (a.c + b.c) / 2;
+        const shade = 0.8 + 0.2 * Math.abs(cc);
+        const bx = b.x + step;
+        if (cc > 0 && !plain) {
+          for (let j = 0; j < RAINBOW.length; j++) {
+            const f0 = j / RAINBOW.length;
+            const f1 = Math.min(1, (j + 1) / RAINBOW.length + 0.02);
+            g.fillStyle = rgb(RAINBOW[j], shade);
+            g.beginPath();
+            g.moveTo(a.x, a.y - a.s / 2 + a.s * f0);
+            g.lineTo(bx, b.y - b.s / 2 + b.s * f0);
+            g.lineTo(bx, b.y - b.s / 2 + b.s * f1);
+            g.lineTo(a.x, a.y - a.s / 2 + a.s * f1);
+            g.closePath();
+            g.fill();
+          }
+        } else {
+          g.fillStyle = rgb(PINK, shade * 0.95);
+          g.beginPath();
+          g.moveTo(a.x, a.y - a.s / 2);
+          g.lineTo(bx, b.y - b.s / 2);
+          g.lineTo(bx, b.y + b.s / 2);
+          g.lineTo(a.x, a.y + a.s / 2);
+          g.closePath();
+          g.fill();
+        }
+      }
+      g.strokeStyle = 'rgba(160, 90, 110, 0.3)';
+      g.lineWidth = 0.6;
+      for (const sign of [-1, 1]) {
+        g.beginPath();
+        pts.forEach((p, i) => {
+          const y = p.y + (sign * p.s) / 2;
+          if (i) g.lineTo(p.x, y);
+          else g.moveTo(p.x, y);
+        });
+        g.stroke();
+      }
+    }
+
+    draw() {
+      if (!this.w || !this.h) return;
+      const t = this.t + this.seed + window.scrollY * 0.0012;
+      const { ctx, bctx, w, h } = this;
+      ctx.clearRect(0, 0, w, h);
+      this.threads(ctx, t, this.hero ? 0.3 : 0.4);
+      const layers = this.hero
+        ? [[1.9, 0.18, true], [0, 0.55, false]]
+        : [[0, 0.9, false]];
+      for (const [off, alpha, plain] of layers) {
+        bctx.clearRect(0, 0, w, h);
+        this.ribbon(bctx, t, off, plain);
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(this.buf, 0, 0, w, h);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  if (!customElements.get('silk-ribbon')) customElements.define('silk-ribbon', SilkRibbon);
+</script>

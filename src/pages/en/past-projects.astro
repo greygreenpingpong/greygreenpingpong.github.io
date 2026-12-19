@@ -1,16 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PastProjects from '../../components/archive/PastProjects.astro';
 ---
-<Base lang="en" title="Past projects" theme="archive">
-  <section class="archive-head">
-    <h1 class="archive-title">Past projects</h1>
-    <p>Workshops, exhibitions and creative work since 2014.</p>
-  </section>
-  <ul class="archive-list">
-    <li class="archive-item"><span class="archive-year">2018</span><span lang="zh-HK">銀青自然畫畫班《城市之夜》</span></li>
-    <li class="archive-item"><span class="archive-year">2015</span><span>Glowing Memories <span lang="zh-HK">穿上會發光的回憶</span></span></li>
-    <li class="archive-item"><span class="archive-year">2014</span><span lang="zh-HK">又鼓又畫</span></li>
-    <li class="archive-item"><span class="archive-year">2014</span><span lang="zh-HK">開口笑</span></li>
-  </ul>
-  <p class="archive-note">(English titles and full write-ups are on the way.)</p>
+<Base lang="en" title="Past projects" theme="archive" description="Workshops, exhibitions and exchanges by Grey and Green Ping Pong since 2014.">
+  <PastProjects lang="en" />
 </Base>

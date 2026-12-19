@@ -1,15 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
-import TraceLines from '../../components/TraceLines.astro';
+import EKPage from '../../components/ek/EKPage.astro';
 ---
-<Base lang="zh-hk" title="身知年華：長者創意舞動" theme="trace">
-  <section class="trace-hero">
-    <TraceLines />
-    <p class="eyebrow">銀青乒乓 · 計劃</p>
-    <h1>身知年華</h1>
-    <p class="trace-sub">長者創意舞動</p>
-  </section>
-  <div class="prose">
-    <p>（計劃介紹待補）</p>
-  </div>
+<Base
+  lang="zh-hk"
+  title="身知年華：長者創意舞動"
+  theme="trace"
+  description="以創意舞動及身心動作為核心的長者社區藝術計劃，首個試點在彩虹邨。"
+>
+  <EKPage lang="zh-hk" />
 </Base>
