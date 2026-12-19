@@ -1,4 +1,7 @@
 ---
+// 身體記得 link: shows only when the stories files exist (not on the live site until published)
+const storiesLinkMods = import.meta.glob('../stories/StoriesLink.astro', { eager: true });
+const StoriesLink = (Object.values(storiesLinkMods)[0] as any)?.default;
 import type { Lang } from '../../i18n/ui';
 import { ekContent, ekImages } from '../../data/embodied-knowing';
 import SilkRibbon from './SilkRibbon.astro';
@@ -18,6 +21,7 @@ const c = ekContent[lang];
       <img src={ekImages.wide} alt={c.bannerAlt} width="2220" height="934" />
     </picture>
   </header>
+  {StoriesLink && <StoriesLink />}
 
   <section class="ek-opening">
     <SilkRibbon variant="hero" />
