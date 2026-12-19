@@ -1,0 +1,8 @@
+---
+import Base from '../../../layouts/Base.astro';
+import StoriesPage from '../../../components/stories/StoriesPage.astro';
+import { ui } from '../../../data/stories-ui';
+---
+<Base lang="en" title={ui.en.pageTitle} description={ui.en.pageDesc} theme="trace">
+  <StoriesPage lang="en" />
+</Base>

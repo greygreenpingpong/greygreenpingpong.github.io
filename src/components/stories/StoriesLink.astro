@@ -1,0 +1,39 @@
+---
+import { ui } from '../../data/stories-ui';
+import status from '../../data/stories-status.json';
+const show = !status.locked || import.meta.env.DEV;
+const isEn = Astro.url.pathname.startsWith('/en');
+const u = ui[isEn ? 'en' : 'zh'];
+const href = isEn ? '/en/embodied-knowing/stories/' : '/embodied-knowing/stories/';
+---
+{show && (
+  <a class="stl" href={href}>
+    <svg class="stl-threads" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 20 C 100 6, 200 34, 300 20 S 500 6, 600 20" stroke="#e9796b" />
+      <path d="M0 22 C 100 34, 200 8, 300 22 S 500 34, 600 22" stroke="#7fb3d5" />
+      <path d="M0 18 C 120 10, 180 30, 300 18 S 480 10, 600 18" stroke="#a99bd3" />
+      <path d="M0 21 C 140 28, 160 12, 300 21 S 460 28, 600 21" stroke="#f2a562" />
+    </svg>
+    <span class="stl-kicker">{u.linkKicker}</span>
+    <span class={isEn ? 'stl-title en' : 'stl-title'}>{u.linkTitle}</span>
+    <span class="stl-sub">{u.linkSub} <span aria-hidden="true">→</span></span>
+  </a>
+)}
+
+<style>
+  .stl { display: block; max-width: 34rem; margin: 2.2rem auto 1rem; padding: 0 1.25rem;
+    text-align: center; text-decoration: none; color: inherit; }
+  .stl-threads { display: block; width: 100%; height: 2.4rem; overflow: visible; }
+  .stl-threads path { fill: none; stroke-width: 1.3; vector-effect: non-scaling-stroke; opacity: .85;
+    transform-box: fill-box; transform-origin: center; transition: transform .8s cubic-bezier(.2,.7,.2,1), stroke-width .4s; }
+  .stl:hover .stl-threads path, .stl:focus-visible .stl-threads path { transform: scaleY(1.8); stroke-width: 2; }
+  .stl:hover .stl-threads path:nth-child(2), .stl:focus-visible .stl-threads path:nth-child(2) { transform: scaleY(-1.6); }
+  .stl-kicker { display: block; margin-top: .6rem; font-size: .8rem; letter-spacing: .15em; color: #b0331d; }
+  .stl-title { display: block; margin-top: .2rem; font-family: var(--font-poem); font-size: 1.35rem; letter-spacing: .1em; }
+  .stl-title.en { font-family: var(--font-latin); font-style: italic; letter-spacing: .01em; font-size: 1.5rem; }
+  .stl-sub { display: inline-block; margin-top: .2rem; font-size: .9rem; color: #6b6f68;
+    border-bottom: 1px solid transparent; transition: border-color .3s; }
+  .stl:hover .stl-sub, .stl:focus-visible .stl-sub { border-bottom-color: currentColor; }
+  .stl:focus-visible { outline: 2px solid #d9442b; outline-offset: 4px; border-radius: .4rem; }
+  @media (prefers-reduced-motion: reduce) { .stl-threads path { transition: none; } }
+</style>

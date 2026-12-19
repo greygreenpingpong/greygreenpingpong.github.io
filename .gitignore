@@ -23,12 +23,10 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# --- 身體記得 stories: TRIAL, not published yet. Delete this block when approved. ---
-src/data/stories.ts
-src/components/stories/
-src/pages/embodied-knowing/stories.astro
-src/pages/en/embodied-knowing/stories.astro
-public/images/stories/
-scripts/make-portraits.mjs
 # --- Original photos: NEVER publish. Keep this line forever. ---
 portraits-private/
+
+# --- 身體記得: private story text and portraits. Only the locked copy is published. ---
+src/data/stories.ts
+public/images/stories/
+.stories-tmp.mjs
