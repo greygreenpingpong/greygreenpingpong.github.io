@@ -29,7 +29,7 @@ body.theme-trace .text-size[aria-pressed="true"] {
 .ek-banner { max-width: 54rem; margin: 2.5rem auto 0; padding: 0 1.25rem; }
 .ek-banner img { display: block; width: 100%; height: auto; }
 @media (max-width: 40rem) {
-  .ek-banner { max-width: 24rem; margin-top: 1.5rem; }
+  .ek-banner { max-width: none; margin-top: 1.25rem; padding: 0; }
 }
 
 /* ----- Opening poem, with a silk ribbon drifting behind ----- */
