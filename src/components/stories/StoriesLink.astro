@@ -1,7 +1,8 @@
 ---
 import { ui } from '../../data/stories-ui';
 import status from '../../data/stories-status.json';
-const show = !status.locked || import.meta.env.DEV;
+const show = true;
+const locked = status.locked;
 const isEn = Astro.url.pathname.startsWith('/en');
 const u = ui[isEn ? 'en' : 'zh'];
 const href = isEn ? '/en/embodied-knowing/stories/' : '/embodied-knowing/stories/';
@@ -17,6 +18,7 @@ const href = isEn ? '/en/embodied-knowing/stories/' : '/embodied-knowing/stories
     <span class="stl-kicker">{u.linkKicker}</span>
     <span class={isEn ? 'stl-title en' : 'stl-title'}>{u.linkTitle}</span>
     <span class="stl-sub">{u.linkSub} <span aria-hidden="true">→</span></span>
+    {locked && <span class="stl-lock">{isEn ? 'Under review · password needed' : '確認中・需要密碼'}</span>}
   </a>
 )}
 
@@ -36,4 +38,5 @@ const href = isEn ? '/en/embodied-knowing/stories/' : '/embodied-knowing/stories
   .stl:hover .stl-sub, .stl:focus-visible .stl-sub { border-bottom-color: currentColor; }
   .stl:focus-visible { outline: 2px solid #d9442b; outline-offset: 4px; border-radius: .4rem; }
   @media (prefers-reduced-motion: reduce) { .stl-threads path { transition: none; } }
+  .stl-lock { display: block; margin-top: .3rem; font-size: .75rem; letter-spacing: .08em; color: #8a8f87; }
 </style>
