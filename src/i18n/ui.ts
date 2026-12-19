@@ -12,7 +12,10 @@ export const ui = {
     'nav.home': '主頁',
     'nav.about': '關於計劃',
     'nav.embodied': '身知年華',
+    'nav.past': '過去計劃',
     'lang.switch': 'English',
+    'a11y.skip': '跳到主要內容',
+    'a11y.larger': '大字',
     'footer.note': '跨代社區藝術計劃',
   },
   en: {
@@ -21,7 +24,10 @@ export const ui = {
     'nav.home': 'Home',
     'nav.about': 'About',
     'nav.embodied': 'Embodied Knowing',
+    'nav.past': 'Past projects',
     'lang.switch': '中文',
+    'a11y.skip': 'Skip to main content',
+    'a11y.larger': 'Larger text',
     'footer.note': 'An intergenerational community arts project',
   },
 } as const;

@@ -5,9 +5,11 @@ import { t, localePath, pathFor, type Lang } from '../i18n/ui';
 interface Props {
   lang: Lang;
   title?: string;
+  description?: string;
+  theme?: 'rally' | 'trace' | 'archive';
 }
 
-const { lang, title } = Astro.props;
+const { lang, title, description, theme = 'rally' } = Astro.props;
 const siteName = t(lang, 'site.name');
 const pageTitle = title ? `${title} | ${siteName}` : siteName;
 const htmlLang = lang === 'en' ? 'en' : 'zh-HK';
@@ -21,6 +23,7 @@ const nav = [
   { href: localePath(lang, '/'), label: t(lang, 'nav.home') },
   { href: localePath(lang, '/about/'), label: t(lang, 'nav.about') },
   { href: localePath(lang, '/embodied-knowing/'), label: t(lang, 'nav.embodied') },
+  { href: localePath(lang, '/past-projects/'), label: t(lang, 'nav.past') },
 ];
 
 const isCurrent = (href: string) => current.replace(/\/?$/, '/') === href;
@@ -31,37 +34,74 @@ const isCurrent = (href: string) => current.replace(/\/?$/, '/') === href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
+    {description && <meta name="description" content={description} />}
     <link rel="alternate" hreflang="zh-HK" href={zhUrl} />
     <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@300;400;700;900&family=Noto+Serif+TC:wght@400;700&display=swap"
+    />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('ggpp-large-text') === '1') {
+          document.documentElement.classList.add('large-text');
+        }
+      } catch (e) {}
+    </script>
   </head>
-  <body>
+  <body class={`theme-${theme}`}>
+    <a class="skip-link" href="#main">{t(lang, 'a11y.skip')}</a>
     <header class="site-header">
-      <a class="site-name" href={localePath(lang, '/')}>{siteName}</a>
-      <nav aria-label={t(lang, 'nav.label')}>
-        <ul>
-          {nav.map((item) => (
-            <li>
-              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <a
-        class="lang-switch"
-        href={pathFor(otherLang, current)}
-        lang={otherHtmlLang}
-        hreflang={otherHtmlLang}
-      >
-        {t(lang, 'lang.switch')}
-      </a>
+      <div class="header-inner">
+        <a class="site-name" href={localePath(lang, '/')}>{siteName}</a>
+        <nav aria-label={t(lang, 'nav.label')}>
+          <ul>
+            {nav.map((item) => (
+              <li>
+                <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div class="header-tools">
+          <button type="button" class="text-size" aria-pressed="false" data-text-size>
+            <span aria-hidden="true">A+&nbsp;</span>{t(lang, 'a11y.larger')}
+          </button>
+          <a class="lang-switch" href={pathFor(otherLang, current)} lang={otherHtmlLang} hreflang={otherHtmlLang}>
+            {t(lang, 'lang.switch')}
+          </a>
+        </div>
+      </div>
     </header>
-    <main>
+    <main id="main">
       <slot />
     </main>
     <footer class="site-footer">
-      <p>{siteName} · {t(lang, 'footer.note')}</p>
+      <div class="footer-inner">
+        <p>{siteName} · {t(lang, 'footer.note')}</p>
+      </div>
     </footer>
+    <script is:inline>
+      (function () {
+        var btn = document.querySelector('[data-text-size]');
+        if (!btn) return;
+        var root = document.documentElement;
+        function sync() {
+          btn.setAttribute('aria-pressed', root.classList.contains('large-text') ? 'true' : 'false');
+        }
+        sync();
+        btn.addEventListener('click', function () {
+          root.classList.toggle('large-text');
+          try {
+            localStorage.setItem('ggpp-large-text', root.classList.contains('large-text') ? '1' : '0');
+          } catch (e) {}
+          sync();
+        });
+      })();
+    </script>
   </body>
 </html>

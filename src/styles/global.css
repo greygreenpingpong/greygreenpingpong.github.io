@@ -1,73 +1,183 @@
+/* ===== Colours and fonts: change these to restyle the whole site ===== */
 :root {
-  --text: #222;
-  --muted: #555;
-  --bg: #fbfaf7;
-  --accent: #2f6b4f;
-  font-family: "Noto Sans HK", "PingFang HK", "Microsoft JhengHei", system-ui, sans-serif;
+  --ink: #1f2420;
+  --ink-soft: #4b524c;
+  --grey: #7d837c;       /* 銀 grey */
+  --green: #2f6b4f;      /* 青 green */
+  --green-deep: #234f3b;
+  --olive: #a89e74;      /* a nod to the old WordPress site */
+  --paper: #f5f3ec;
+  --line: #d6d2c4;
+  --font-sans: "Noto Sans HK", "PingFang HK", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --measure: 42rem;
+  --wide: 68rem;
   font-size: 112.5%;
-  line-height: 1.7;
-  color: var(--text);
-  background: var(--bg);
 }
+
+html.large-text { font-size: 137.5%; }
+
+*, *::before, *::after { box-sizing: border-box; }
 
 body {
   margin: 0;
+  font-family: var(--font-sans);
+  line-height: 1.8;
+  color: var(--ink);
+  background: var(--paper);
 }
 
-.site-header,
-main,
-.site-footer {
-  max-width: 46rem;
-  margin: 0 auto;
-  padding: 1rem 1.25rem;
+a { color: var(--green); text-underline-offset: 0.2em; }
+a:hover { color: var(--green-deep); }
+:focus-visible { outline: 3px solid var(--olive); outline-offset: 3px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 
-.site-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.5rem;
+.skip-link {
+  position: absolute; left: 1rem; top: -4rem; z-index: 10;
+  background: var(--ink); color: var(--paper); padding: 0.5rem 1rem;
 }
+.skip-link:focus { top: 1rem; color: var(--paper); }
 
-.site-header a {
-  color: var(--accent);
-  display: inline-block;
-  padding: 0.5rem 0;
+/* ===== Header ===== */
+.site-header { border-bottom: 1px solid var(--line); }
+.header-inner {
+  max-width: var(--wide); margin: 0 auto; padding: 0.75rem 1.25rem;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem;
 }
-
-.site-header .site-name {
-  color: var(--text);
-  font-size: 1.25rem;
-  font-weight: 700;
-  text-decoration: none;
+.site-name {
+  font-weight: 900; font-size: 1.2rem; letter-spacing: 0.08em;
+  color: var(--ink); text-decoration: none;
 }
-
 .site-header nav ul {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin: 0;
-  padding: 0;
+  list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem;
+  margin: 0; padding: 0;
 }
-
-.site-header a[aria-current="page"] {
-  color: var(--text);
-  font-weight: 700;
-  text-decoration: none;
+.site-header nav a {
+  display: inline-block; padding: 0.5rem 0; color: var(--ink-soft);
+  text-decoration: none; border-bottom: 2px solid transparent;
 }
-
-.site-header .lang-switch {
-  margin-left: auto;
-  padding: 0.35rem 1rem;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  text-decoration: none;
+.site-header nav a:hover { color: var(--green); }
+.site-header nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--green); }
+.header-tools { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; }
+.text-size, .lang-switch {
+  font: inherit; font-size: 0.9rem; min-height: 2.5rem;
+  display: inline-flex; align-items: center; padding: 0.35rem 0.9rem;
+  border: 1px solid var(--green); border-radius: 999px;
+  background: transparent; color: var(--green); text-decoration: none; cursor: pointer;
 }
+.text-size[aria-pressed="true"] { background: var(--green); color: var(--paper); }
 
-.site-footer {
-  margin-top: 3rem;
-  border-top: 1px solid #ddd;
-  color: var(--muted);
-  font-size: 0.9rem;
+/* ===== Page basics ===== */
+main { display: block; }
+main > :where(h1, h2, p, ul) {
+  max-width: var(--measure); margin-left: auto; margin-right: auto;
+  padding-left: 1.25rem; padding-right: 1.25rem;
+}
+main > h1 { font-size: 2rem; line-height: 1.3; margin-top: 2.5rem; }
+.prose, .intro {
+  max-width: var(--measure); margin: 2.5rem auto 0; padding: 0 1.25rem;
+}
+.lead { font-size: 1.25rem; line-height: 1.9; margin: 0; }
+
+/* ===== Rally hero (homepage) ===== */
+.rally-hero {
+  max-width: var(--wide); margin: 0 auto; padding: 2.5rem 1.25rem 1rem;
+  display: grid;
+}
+.rally-word {
+  font-weight: 900; font-size: clamp(4rem, 16vw, 9.5rem);
+  line-height: 1; letter-spacing: 0.04em;
+}
+.rally-grey { color: var(--grey); justify-self: start; }
+.rally-green { color: var(--green); justify-self: end; }
+.rally-court { display: block; width: 100%; height: auto; margin: 0.25rem 0; }
+.court-table { stroke: var(--green); stroke-width: 2; }
+.court-net { stroke: var(--ink-soft); stroke-width: 2; }
+.court-trace { fill: none; stroke: var(--olive); stroke-width: 1.5; stroke-dasharray: 2 6; }
+.rally-ball { fill: #fffdf6; stroke: var(--ink); stroke-width: 1.5; }
+.rally-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 1rem; margin-top: 0.75rem;
+}
+.rally-en {
+  margin: 0; font-size: 0.9rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--ink-soft);
+}
+.rally-serve {
+  font: inherit; font-size: 0.9rem; min-height: 2.5rem; padding: 0.35rem 1rem;
+  background: transparent; color: var(--ink-soft); cursor: pointer;
+  border: 1px dashed var(--olive); border-radius: 999px;
+}
+.rally-serve:hover { border-style: solid; color: var(--green); }
+
+/* ===== Project cards ===== */
+.cards {
+  max-width: var(--wide); margin: 3rem auto 0; padding: 0 1.25rem;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.25rem;
+}
+.card {
+  display: flex; flex-direction: column; gap: 0.5rem; min-height: 12rem;
+  padding: 1.5rem; border-radius: 4px; color: var(--ink); text-decoration: none;
+  transition: transform 0.2s ease;
+}
+.card:hover { transform: translateY(-3px); color: var(--ink); }
+.card-kicker { font-size: 0.85rem; letter-spacing: 0.1em; color: var(--ink-soft); }
+.card-title { font-size: 1.4rem; font-weight: 700; line-height: 1.4; }
+.card-more { margin-top: auto; color: var(--green); }
+.card-trace { background: #fff; border: 1px solid var(--line); }
+.card-archive { background: #efe4cc; border: 1px solid #cdb68e; font-family: var(--font-serif); }
+
+/* ===== Theme: Body trace (身知年華) ===== */
+.theme-trace { background: #fbfbf9; }
+.trace-hero {
+  position: relative; overflow: hidden; min-height: 20rem;
+  max-width: var(--wide); margin: 0 auto; padding: 4rem 1.25rem 3rem;
+}
+.trace-hero > :not(svg) { position: relative; }
+.trace-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.trace-lines path { fill: none; stroke: var(--grey); stroke-width: 1; opacity: 0.6; }
+.trace-lines path:nth-child(2) { stroke: var(--green); }
+.eyebrow { margin: 0; font-size: 0.85rem; letter-spacing: 0.12em; color: var(--ink-soft); }
+.trace-hero h1 {
+  margin: 0.5rem 0 0; font-weight: 300; line-height: 1.2;
+  font-size: clamp(2.5rem, 8vw, 4.5rem); letter-spacing: 0.15em;
+}
+.trace-sub { margin: 0.25rem 0 0; font-size: 1.2rem; letter-spacing: 0.1em; color: var(--ink-soft); }
+@media (prefers-reduced-motion: no-preference) {
+  .trace-lines path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: trace-draw 3.5s ease-out forwards; }
+  .trace-lines path:nth-child(2) { animation-delay: 0.6s; }
+  .trace-lines path:nth-child(3) { animation-delay: 1.2s; }
+}
+@keyframes trace-draw { to { stroke-dashoffset: 0; } }
+
+/* ===== Theme: Archive (過去計劃) ===== */
+.theme-archive { background: #f2e9d6; }
+.theme-archive .site-header { border-bottom-color: #cdb68e; }
+.archive-head, .archive-list, .archive-note {
+  max-width: var(--measure); margin-left: auto; margin-right: auto;
+  padding-left: 1.25rem; padding-right: 1.25rem;
+}
+.archive-head { padding-top: 3rem; }
+.archive-title {
+  margin: 0 0 0.5rem; font-family: var(--font-serif); color: #6e2a1c;
+  font-size: clamp(2.2rem, 6vw, 3.2rem); letter-spacing: 0.1em;
+}
+.archive-list { list-style: none; margin-top: 1.5rem; margin-bottom: 1.5rem; }
+.archive-item {
+  display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem;
+  padding: 1rem 0; border-top: 1px dashed #b9a079; font-family: var(--font-serif);
+}
+.archive-item:last-child { border-bottom: 1px dashed #b9a079; }
+.archive-year { font-weight: 700; color: #8a5a3c; }
+.archive-note { color: #6e5a3c; font-size: 0.95rem; }
+
+/* ===== Footer ===== */
+.site-footer { margin-top: 4rem; border-top: 1px solid var(--line); }
+.footer-inner {
+  max-width: var(--wide); margin: 0 auto; padding: 1.5rem 1.25rem;
+  font-size: 0.9rem; color: var(--ink-soft);
 }

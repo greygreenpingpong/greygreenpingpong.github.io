@@ -1,0 +1,54 @@
+---
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isEn = lang === 'en';
+const heading = isEn ? 'Grey and Green Ping Pong 銀青乒乓' : '銀青乒乓 Grey and Green Ping Pong';
+const serveLabel = isEn ? 'Serve again' : '再發一球';
+const path = 'M 30 40 Q 150 -40 270 100 Q 320 30 375 60';
+---
+<section class="rally-hero">
+  <h1 class="sr-only">{heading}</h1>
+  <div class="rally-word rally-grey" aria-hidden="true">銀青</div>
+  <svg id="rally-court" class="rally-court" viewBox="0 0 400 110" aria-hidden="true" focusable="false">
+    <line class="court-table" x1="10" y1="100" x2="390" y2="100" />
+    <line class="court-net" x1="200" y1="82" x2="200" y2="100" />
+    <path class="court-trace" d={path} />
+    <circle class="rally-ball" r="7">
+      <animateMotion
+        dur="3.2s"
+        fill="freeze"
+        calcMode="linear"
+        keyPoints="0;1;0"
+        keyTimes="0;0.5;1"
+        path={path}
+      />
+    </circle>
+  </svg>
+  <div class="rally-word rally-green" aria-hidden="true">乒乓</div>
+  <div class="rally-foot">
+    <p class="rally-en" aria-hidden="true">Grey and Green Ping Pong</p>
+    <button type="button" id="rally-serve" class="rally-serve">{serveLabel}</button>
+  </div>
+</section>
+<script is:inline>
+  (function () {
+    var court = document.getElementById('rally-court');
+    var serve = document.getElementById('rally-serve');
+    if (!court || !court.pauseAnimations) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      court.pauseAnimations();
+      court.setCurrentTime(1.6);
+    }
+    if (serve) {
+      serve.addEventListener('click', function () {
+        court.setCurrentTime(0);
+        court.unpauseAnimations();
+      });
+    }
+  })();
+</script>

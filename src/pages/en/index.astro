@@ -1,7 +1,24 @@
 ---
 import Base from '../../layouts/Base.astro';
+import RallyHero from '../../components/RallyHero.astro';
 ---
-<Base lang="en">
-  <h1>Grey and Green Ping Pong</h1>
-  <p>Website coming soon.</p>
+<Base lang="en" description="Grey and Green Ping Pong: an independent community arts project in Hong Kong connecting older and younger generations through art.">
+  <RallyHero lang="en" />
+  <section class="intro">
+    <p class="lead">
+      Grey and Green Ping Pong (銀青乒乓) is an independent community arts project in Hong Kong. Through art and creative workshops, we build a space for conversation between older ("grey") and younger ("green") generations: equal, two-way, everyday, easy-going, and lived through the body.
+    </p>
+  </section>
+  <section class="cards" aria-label="Projects">
+    <a class="card card-trace" href="/en/embodied-knowing/">
+      <span class="card-kicker">Latest project</span>
+      <span class="card-title">Embodied Knowing: Creative Dance in Later Life</span>
+      <span class="card-more">Find out more →</span>
+    </a>
+    <a class="card card-archive" href="/en/past-projects/">
+      <span class="card-kicker">2014 –</span>
+      <span class="card-title">Past projects</span>
+      <span class="card-more">Browse the archive →</span>
+    </a>
+  </section>
 </Base>

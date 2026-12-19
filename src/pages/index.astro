@@ -1,7 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
+import RallyHero from '../components/RallyHero.astro';
 ---
-<Base lang="zh-hk">
-  <h1>銀青乒乓</h1>
-  <p>網站建造中，敬請期待。</p>
+<Base lang="zh-hk" description="銀青乒乓：香港獨立社區藝術計劃，以藝術連結銀髮長者與年青人。">
+  <RallyHero lang="zh-hk" />
+  <section class="intro">
+    <p class="lead">
+      「銀青乒乓」是香港一個獨立社區藝術計劃。我們透過藝術及創意工作坊，在銀髮長者與年青人之間搭建對話的平台——一來一回，平等、雙向、日常、輕鬆，以身體力行。
+    </p>
+  </section>
+  <section class="cards" aria-label="計劃">
+    <a class="card card-trace" href="/embodied-knowing/">
+      <span class="card-kicker">最新計劃</span>
+      <span class="card-title">身知年華：長者創意舞動</span>
+      <span class="card-more">了解更多 →</span>
+    </a>
+    <a class="card card-archive" href="/past-projects/">
+      <span class="card-kicker">2014 –</span>
+      <span class="card-title">過去計劃</span>
+      <span class="card-more">翻看舊作 →</span>
+    </a>
+  </section>
 </Base>
