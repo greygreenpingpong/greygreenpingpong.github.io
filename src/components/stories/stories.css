@@ -166,3 +166,17 @@
 .st-lock button:disabled { opacity: .6; cursor: wait; }
 .st-lock-error { color: #b0331d; font-size: .88rem; margin: .7rem 0 0; }
 .st-content .st-lede { margin: 0 0 2rem; }
+
+/* realistic day scene */
+.st-scene { background: #1c2233; border-radius: .5rem; box-shadow: 0 .6rem 2rem rgba(20,22,30,.18); }
+.st-tag { background: rgba(18,20,26,.55); color: #f4f1ea; border: 0; border-left: 2px solid var(--c); border-radius: 2px;
+  font-family: var(--font-body, serif); font-size: .78rem; letter-spacing: .04em; padding: .12rem .5rem;
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.st-clockface { font-weight: 300; letter-spacing: .02em; color: rgba(255,255,255,.9); text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.st-scene.is-night .st-clockface { color: rgba(255,255,255,.9); }
+
+/* speed control */
+.st-speed { display: inline-flex; border: 1px solid rgba(42,43,39,.3); border-radius: 2rem; overflow: hidden; }
+.st-speed button { font: inherit; font-size: .82rem; padding: .38rem .85rem; background: transparent; border: 0; color: var(--mute); cursor: pointer; }
+.st-speed button + button { border-left: 1px solid rgba(42,43,39,.15); }
+.st-speed button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
