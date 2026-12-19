@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import { t, localePath, pathFor, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+}
+
+const { lang, title } = Astro.props;
+const siteName = t(lang, 'site.name');
+const pageTitle = title ? `${title} | ${siteName}` : siteName;
+const htmlLang = lang === 'en' ? 'en' : 'zh-HK';
+const otherLang: Lang = lang === 'en' ? 'zh-hk' : 'en';
+const otherHtmlLang = otherLang === 'en' ? 'en' : 'zh-HK';
+const current = Astro.url.pathname;
+const zhUrl = new URL(pathFor('zh-hk', current), Astro.site).href;
+const enUrl = new URL(pathFor('en', current), Astro.site).href;
+
+const nav = [
+  { href: localePath(lang, '/'), label: t(lang, 'nav.home') },
+  { href: localePath(lang, '/about/'), label: t(lang, 'nav.about') },
+  { href: localePath(lang, '/embodied-knowing/'), label: t(lang, 'nav.embodied') },
+];
+
+const isCurrent = (href: string) => current.replace(/\/?$/, '/') === href;
+---
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <link rel="alternate" hreflang="zh-HK" href={zhUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="site-name" href={localePath(lang, '/')}>{siteName}</a>
+      <nav aria-label={t(lang, 'nav.label')}>
+        <ul>
+          {nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <a
+        class="lang-switch"
+        href={pathFor(otherLang, current)}
+        lang={otherHtmlLang}
+        hreflang={otherHtmlLang}
+      >
+        {t(lang, 'lang.switch')}
+      </a>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>{siteName} · {t(lang, 'footer.note')}</p>
+    </footer>
+  </body>
+</html>

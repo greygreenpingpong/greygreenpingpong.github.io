@@ -1,0 +1,73 @@
+:root {
+  --text: #222;
+  --muted: #555;
+  --bg: #fbfaf7;
+  --accent: #2f6b4f;
+  font-family: "Noto Sans HK", "PingFang HK", "Microsoft JhengHei", system-ui, sans-serif;
+  font-size: 112.5%;
+  line-height: 1.7;
+  color: var(--text);
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+}
+
+.site-header,
+main,
+.site-footer {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.site-header a {
+  color: var(--accent);
+  display: inline-block;
+  padding: 0.5rem 0;
+}
+
+.site-header .site-name {
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-header nav ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+}
+
+.site-header a[aria-current="page"] {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-header .lang-switch {
+  margin-left: auto;
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.site-footer {
+  margin-top: 3rem;
+  border-top: 1px solid #ddd;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
